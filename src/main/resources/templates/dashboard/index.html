@@ -1,0 +1,43 @@
+<!doctype html><html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Overview')}"></head>
+<body class="app-bg"><div th:replace="~{fragments/layout :: sidebar('dashboard',${user})}"></div>
+<main class="main">
+  <header class="topbar"><div><span class="eyebrow">YOUR WELLNESS, AT A GLANCE</span><h1>Good day, <span th:text="${user.name}">friend</span> <span class="wave">✳</span></h1><p>Here’s how your day is shaping up.</p></div><a href="/profile" class="profile-chip"><span class="avatar sm" th:text="${#strings.substring(user.name,0,1)}">A</span> My profile ↗</a></header>
+  <div th:replace="~{fragments/layout :: toast}"></div>
+  <section class="stat-grid analytics-stats">
+    <article class="stat-card"><div class="stat-head"><span>DAILY CALORIE TARGET</span><span class="stat-icon green">◉</span></div><strong th:text="${goal}">2000</strong><small>kcal · estimated personal goal</small></article>
+    <article class="stat-card"><div class="stat-head"><span>CALORIES CONSUMED</span><span class="stat-icon peach">♧</span></div><strong th:text="${calories}">0</strong><small>kcal from today’s meal plan</small><div class="progress-track peach-track"><i th:style="'width:'+${goal>0?T(java.lang.Math).min(100,calories*100/goal):0}+'%'" ></i></div></article>
+    <article class="stat-card"><div class="stat-head"><span>CALORIES REMAINING</span><span class="stat-icon lilac">↘</span></div><strong th:text="${remaining}">2000</strong><small th:text="${remaining>=0?'kcal left today':'kcal over target'}">kcal left today</small></article>
+    <article class="stat-card"><div class="stat-head"><span>PROTEIN</span><span class="stat-icon green">P</span></div><strong th:text="${#numbers.formatDecimal(protein,1,1)+' g'}">0 g</strong><small>consumed today</small></article>
+    <article class="stat-card"><div class="stat-head"><span>CARBOHYDRATES</span><span class="stat-icon peach">C</span></div><strong th:text="${#numbers.formatDecimal(carbs,1,1)+' g'}">0 g</strong><small>consumed today</small></article>
+    <article class="stat-card"><div class="stat-head"><span>FAT</span><span class="stat-icon lilac">F</span></div><strong th:text="${#numbers.formatDecimal(fat,1,1)+' g'}">0 g</strong><small>consumed today</small></article>
+    <article class="stat-card"><div class="stat-head"><span>WATER INTAKE</span><span class="stat-icon blue">◌</span></div><strong th:text="${water+' ml'}">0 ml</strong><small th:text="${'of '+user.waterGoal+' ml daily goal'}">of 2000 ml daily goal</small><div class="progress-track blue-track"><i th:style="'width:'+${user.waterGoal>0?T(java.lang.Math).min(100,water*100/user.waterGoal):0}+'%'" ></i></div></article>
+    <article class="stat-card"><div class="stat-head"><span>CURRENT WEIGHT</span><span class="stat-icon lilac">↗</span></div><strong th:text="${user.currentWeight!=null?user.currentWeight+' kg':'—'}">—</strong><small th:text="${bmi>0?'BMI '+#numbers.formatDecimal(bmi,1,1)+' · '+bmiCategory:bmiCategory}">Complete your profile</small></article>
+    <article class="stat-card"><div class="stat-head"><span>TARGET WEIGHT</span><span class="stat-icon green">⌖</span></div><strong th:text="${user.targetWeight!=null?user.targetWeight+' kg':'—'}">—</strong><small><a href="/profile" class="text-link">Update your goals →</a></small></article>
+  </section>
+  <section class="content-grid">
+    <article class="panel meals-panel"><div class="panel-title"><div><span class="eyebrow">ON THE MENU</span><h2>Today’s meals</h2></div><a class="text-link" href="/meals">Open planner →</a></div>
+      <div class="macro-summary"><span th:text="${#numbers.formatDecimal(protein,1,1)+'g protein'}">0g protein</span><span th:text="${#numbers.formatDecimal(carbs,1,1)+'g carbs'}">0g carbs</span><span th:text="${#numbers.formatDecimal(fat,1,1)+'g fat'}">0g fat</span></div>
+      <div th:if="${#lists.isEmpty(meals)}" class="empty-state"><div class="empty-icon">♧</div><b>Your plate is waiting</b><p>Add a meal to start tracking today’s nutrition.</p><a href="/meals" class="btn-outline">Plan a meal</a></div>
+      <div class="meal-row" th:each="meal:${meals}"><span class="food-emoji">🥗</span><div class="meal-info"><small th:text="${meal.category}">Breakfast</small><b th:text="${meal.food.name}">Food</b></div><span class="meal-kcal" th:text="${#numbers.formatDecimal(meal.food.calories*meal.servings,1,0)+' kcal'}">0 kcal</span></div>
+    </article>
+    <article class="panel side-panel"><div class="panel-title"><div><span class="eyebrow">QUICK ACTIONS</span><h2>Keep it going</h2></div></div>
+      <a class="quick-link" href="/water"><span class="quick-icon blue">◉</span><span><b>Log water</b><small>Stay hydrated today</small></span><i>→</i></a><a class="quick-link" href="/weight"><span class="quick-icon lilac">↗</span><span><b>Update weight</b><small>See your progress</small></span><i>→</i></a><a class="quick-link" href="/grocery"><span class="quick-icon peach">☷</span><span><b>Shopping list</b><small>Prepare for your meal plan</small></span><i>→</i></a>
+      <div class="tip-card"><span>✦ A gentle reminder</span><p>Nutrition and calorie estimates support awareness; they are not medical prescriptions.</p></div>
+    </article>
+  </section>
+  <section class="panel dashboard-analytics">
+    <div class="panel-title"><div><span class="eyebrow">YOUR DATA, OVER TIME</span><h2>Nutrition analytics</h2></div><a href="/analytics" class="text-link">Open analytics →</a></div>
+    <form id="analytics-filter" class="analytics-filter"><label>From<input type="date" name="from" th:value="${chartFrom}"></label><label>Through<input type="date" name="to" th:value="${chartTo}"></label><button class="btn-outline">Update charts</button><span id="analytics-status" class="muted" aria-live="polite">Past 7 days</span></form>
+    <div class="chart-grid">
+      <article class="chart-card"><h3>Calories by meal · selected end date</h3><div class="chart-wrap"><canvas id="dailyCaloriesChart"></canvas><p class="chart-empty" hidden>No meals logged for this date.</p></div></article>
+      <article class="chart-card"><h3>Daily calories · selected range</h3><div class="chart-wrap"><canvas id="weeklyCaloriesChart"></canvas><p class="chart-empty" hidden>No meals in this date range.</p></div></article>
+      <article class="chart-card"><h3>Macros · selected range (grams)</h3><div class="chart-wrap"><canvas id="macroChart"></canvas><p class="chart-empty" hidden>No nutrition data in this date range.</p></div></article>
+      <article class="chart-card"><h3>Weight · selected range</h3><div class="chart-wrap"><canvas id="weightChart"></canvas><p class="chart-empty" hidden>No weight entries in this date range.</p></div></article>
+      <article class="chart-card"><h3>Water intake · selected range</h3><div class="chart-wrap"><canvas id="waterChart"></canvas><p class="chart-empty" hidden>No water logged in this date range.</p></div></article>
+    </div>
+  </section>
+  <section class="panel progress-panel"><div class="panel-title"><div><span class="eyebrow">YOUR JOURNEY</span><h2>Recent weight entries</h2></div><a class="text-link" href="/weight">View progress →</a></div><div th:if="${#lists.isEmpty(weights)}" class="muted">Log your first weight to see your progress here.</div><div class="weight-strip" th:each="entry,stat:${weights}" th:if="${stat.index<5}"><span class="weight-dot"></span><b th:text="${entry.weightKg+' kg'}">65 kg</b><small th:text="${entry.logDate}">Today</small></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script th:src="@{/js/dashboard.js}" defer></script>
+</body></html>

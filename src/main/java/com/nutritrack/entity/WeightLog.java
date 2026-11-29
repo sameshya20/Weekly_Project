@@ -1,0 +1,3 @@
+package com.nutritrack.entity;
+import jakarta.persistence.*; import java.time.LocalDate;
+@Entity @Table(name="weight_logs") public class WeightLog { @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id; @ManyToOne(optional=false) private AppUser user; @Column(nullable=false) private LocalDate logDate=LocalDate.now(); @Column(nullable=false) private double weightKg; public Long getId(){return id;} public AppUser getUser(){return user;} public void setUser(AppUser v){user=v;} public LocalDate getLogDate(){return logDate;} public void setLogDate(LocalDate v){logDate=v;} public double getWeightKg(){return weightKg;} public void setWeightKg(double v){weightKg=v;} }

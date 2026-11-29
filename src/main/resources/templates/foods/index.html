@@ -1,0 +1,23 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Food library')}"></head>
+<body class="app-bg">
+<div th:replace="~{fragments/layout :: sidebar('foods',${user})}"></div>
+<main class="main">
+  <header class="topbar"><div><span class="eyebrow">FIND YOUR FAVORITES</span><h1>Food library</h1><p>Search and filter nutrition values from your food database.</p></div></header>
+  <section class="panel filter-panel">
+    <div class="food-filters" data-food-filters data-results="food-results" data-mode="cards">
+      <label>Search foods<input type="search" name="q" id="food-query" th:value="${q}" placeholder="Search by name"></label>
+      <label>Dietary preference<select name="diet" id="food-diet"><option value="">All preferences</option><option value="VEGETARIAN" th:selected="${diet=='VEGETARIAN'}">Vegetarian</option><option value="VEGAN" th:selected="${diet=='VEGAN'}">Vegan</option><option value="EGGETARIAN" th:selected="${diet=='EGGETARIAN'}">Eggetarian</option><option value="NON_VEGETARIAN" th:selected="${diet=='NON_VEGETARIAN'}">Non-Vegetarian</option></select></label>
+      <label>Food category<select name="category" id="food-category"><option value="">All categories</option><option value="Breakfast" th:selected="${category=='Breakfast'}">Breakfast</option><option value="Lunch" th:selected="${category=='Lunch'}">Lunch</option><option value="Dinner" th:selected="${category=='Dinner'}">Dinner</option><option value="Snacks" th:selected="${category=='Snacks'}">Snacks</option><option value="Fruits" th:selected="${category=='Fruits'}">Fruits</option><option value="Vegetables" th:selected="${category=='Vegetables'}">Vegetables</option><option value="Dairy" th:selected="${category=='Dairy'}">Dairy</option><option value="Protein" th:selected="${category=='Protein'}">Protein</option></select></label>
+      <button class="btn-outline" type="button" data-clear-filters>Clear filters</button>
+    </div>
+    <div class="filter-meta"><span id="food-count" aria-live="polite">Loading foods…</span><span class="muted">Filters update as you type</span></div>
+  </section>
+  <div id="food-results" class="food-grid" aria-live="polite">
+    <article class="food-card" th:each="food:${foods}"><div class="food-image"><img th:if="${food.imageUrl!=null and !#strings.isEmpty(food.imageUrl)}" th:src="${food.imageUrl}" th:alt="${food.name}" loading="lazy"><span th:unless="${food.imageUrl!=null and !#strings.isEmpty(food.imageUrl)}">🥗</span></div><div class="food-card-body"><span class="food-tag" th:text="${food.dietaryCategory}">VEGETARIAN</span><h3 th:text="${food.name}">Food</h3><small th:text="${food.servingSize+' · '+food.category}">serving</small><div class="nutrition-line"><b th:text="${food.calories+' kcal'}">100 kcal</b><span th:text="${food.protein+'g protein'}">8g protein</span></div><div class="macro-line"><span th:text="${food.carbohydrates+'g carbs'}">0</span><span th:text="${food.fat+'g fat'}">0</span></div></div></article>
+  </div>
+  <p id="food-empty" class="panel empty-state" hidden>No foods match these filters. Try clearing one or more filters.</p>
+</main>
+<script th:src="@{/js/foods.js}" defer></script>
+</body></html>

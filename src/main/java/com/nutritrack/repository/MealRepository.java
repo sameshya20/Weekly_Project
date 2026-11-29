@@ -1,0 +1,3 @@
+package com.nutritrack.repository;
+import com.nutritrack.entity.*; import org.springframework.data.jpa.repository.JpaRepository; import org.springframework.data.jpa.repository.EntityGraph; import java.time.LocalDate; import java.util.List;
+public interface MealRepository extends JpaRepository<Meal,Long>{ @EntityGraph(attributePaths="food") List<Meal> findByUserAndMealDateOrderByCategoryAsc(AppUser user,LocalDate date); @EntityGraph(attributePaths="food") List<Meal> findByUserOrderByMealDateDesc(AppUser user); @EntityGraph(attributePaths="food") List<Meal> findByUserAndMealDateBetweenOrderByMealDateAsc(AppUser user,LocalDate from,LocalDate to); boolean existsByFood(Food food); }

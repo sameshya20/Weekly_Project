@@ -1,0 +1,35 @@
+<!doctype html><html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Meal planner')}"></head>
+<body class="app-bg">
+<div th:replace="~{fragments/layout :: sidebar('meals',${user})}"></div>
+<main class="main">
+  <header class="topbar"><div><span class="eyebrow">PLAN WITH PURPOSE</span><h1>Meal planner</h1><p>Choose a plan date, then build meals from foods in your library.</p></div><a href="/foods" class="btn-outline">Browse food library →</a></header>
+  <div th:replace="~{fragments/layout :: toast}"></div>
+  <form method="get" action="/meals" class="plan-date"><label for="plan-date">Selected meal plan date</label><input id="plan-date" type="date" name="date" th:value="${selectedDate}"><button class="btn-outline">View plan</button></form>
+  <section class="content-grid">
+    <article class="panel form-panel">
+      <div class="panel-title"><div><span class="eyebrow">ADD TO PLAN</span><h2>Log a meal</h2></div></div>
+      <div class="food-filters compact" data-food-filters data-results="meal-food-picker" data-mode="planner">
+        <label>Search<input type="search" name="q" placeholder="Search foods"></label>
+        <label>Diet<select name="diet"><option value="">All</option><option value="VEGETARIAN">Vegetarian</option><option value="VEGAN">Vegan</option><option value="EGGETARIAN">Eggetarian</option><option value="NON_VEGETARIAN">Non-Vegetarian</option></select></label>
+        <label>Category<select name="category"><option value="">All</option><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snacks</option><option>Fruits</option><option>Vegetables</option><option>Dairy</option><option>Protein</option></select></label>
+        <button class="btn-outline" type="button" data-clear-filters>Clear</button>
+      </div>
+      <small id="food-count" class="muted" aria-live="polite">Choose a food</small>
+      <form method="post" th:action="@{/meals}" class="stack-form meal-entry-form">
+        <input type="hidden" name="mealDate" th:value="${selectedDate}">
+        <label for="meal-food-picker">Food item</label><select id="meal-food-picker" name="foodId" required><option value="">Choose a food</option><option th:each="food:${foods}" th:value="${food.id}" th:text="${food.name+' · '+food.calories+' kcal'}"></option></select>
+        <label>Meal category</label><select name="category"><option>Breakfast</option><option>Morning Snack</option><option>Lunch</option><option>Evening Snack</option><option>Dinner</option></select>
+        <label>Servings</label><input type="number" name="servings" min="0.25" max="10" step="0.25" value="1"><button class="btn-primary">Add to plan <span>＋</span></button>
+      </form>
+    </article>
+    <article class="panel"><div class="panel-title"><div><span class="eyebrow">DAILY OVERVIEW</span><h2 th:text="${#temporals.format(selectedDate,'EEEE, d MMMM')}">Today</h2></div></div>
+      <div th:if="${#lists.isEmpty(meals)}" class="empty-state"><div class="empty-icon">♧</div><b>No meals planned for this date</b><p>Add a meal above, or pick another date.</p></div>
+      <div class="meal-row" th:each="meal:${meals}"><span class="food-emoji">🥗</span><div class="meal-info"><small th:text="${meal.category}">Lunch</small><b th:text="${meal.food.name}">Food</b><small th:text="${meal.servings+' serving(s) · '+meal.food.protein+'g protein'}">Nutrients</small></div>
+        <form th:action="@{'/meals/'+${meal.id}+'/edit'}" method="post" class="inline-edit"><input type="hidden" name="mealDate" th:value="${selectedDate}"><select name="foodId"><option th:each="food:${foods}" th:value="${food.id}" th:text="${food.name}" th:selected="${food.id==meal.food.id}"></option></select><select name="category"><option value="Breakfast" th:selected="${meal.category=='Breakfast'}">Breakfast</option><option value="Morning Snack" th:selected="${meal.category=='Morning Snack'}">Morning Snack</option><option value="Lunch" th:selected="${meal.category=='Lunch'}">Lunch</option><option value="Evening Snack" th:selected="${meal.category=='Evening Snack'}">Evening Snack</option><option value="Dinner" th:selected="${meal.category=='Dinner'}">Dinner</option></select><input name="servings" type="number" min="0.25" max="10" step="0.25" th:value="${meal.servings}"><button class="icon-button" title="Save meal changes">✓</button></form>
+        <form th:action="@{'/meals/'+${meal.id}+'/delete'}" method="post"><button class="icon-button" title="Remove meal">×</button></form>
+      </div>
+    </article>
+  </section>
+  <div class="notice">Food nutrition and ingredient quantities are sample estimates per serving. Recipe and preparation choices change actual values.</div>
+</main><script th:src="@{/js/foods.js}" defer></script></body></html>

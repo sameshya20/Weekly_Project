@@ -1,0 +1,44 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin dashboard')}"></head>
+<body class="app-bg">
+<div th:replace="~{fragments/layout :: sidebar('admin',${user})}"></div>
+<main class="main">
+  <header class="topbar"><div><span class="eyebrow">NUTRITRACK ADMINISTRATION</span><h1>Admin dashboard</h1><p>Manage the food catalog and view account totals.</p></div></header>
+  <div th:replace="~{fragments/layout :: toast}"></div>
+  <div class="alert alert-warning" th:if="${param.foodInUse}">This food is used by saved meal records, so it cannot be deleted without removing those records.</div>
+  <div class="alert alert-warning" th:if="${param.ingredientError}">Ingredient name and quantity are required. Enter a quantity greater than zero.</div>
+  <section class="stat-grid two">
+    <article class="stat-card"><span class="eyebrow">REGISTERED ACCOUNTS</span><strong th:text="${#lists.size(users)}">0</strong></article>
+    <article class="stat-card"><span class="eyebrow">FOOD ITEMS</span><strong th:text="${#lists.size(foods)}">0</strong></article>
+  </section>
+  <section class="panel form-panel">
+    <span class="eyebrow">CATALOG MANAGEMENT</span><h2>Add food item</h2>
+    <form method="post" th:action="@{/admin/foods}" class="form-grid">
+      <div class="field"><label>Name</label><input name="name" required></div><div class="field"><label>Category</label><select name="category"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snacks</option><option>Fruits</option><option>Vegetables</option><option>Dairy</option><option>Protein</option></select></div>
+      <div class="field"><label>Calories</label><input name="calories" type="number" min="0" required></div><div class="field"><label>Protein (g)</label><input name="protein" type="number" step="0.1" min="0" required></div>
+      <div class="field"><label>Carbs (g)</label><input name="carbohydrates" type="number" step="0.1" min="0" required></div><div class="field"><label>Fat (g)</label><input name="fat" type="number" step="0.1" min="0" required></div>
+      <div class="field"><label>Serving size</label><input name="servingSize" required></div><div class="field"><label>Diet type</label><select name="dietaryCategory"><option>VEGETARIAN</option><option>VEGAN</option><option>NON_VEGETARIAN</option><option>EGGETARIAN</option></select></div>
+      <div class="form-actions"><button class="btn-primary">Save food item</button></div>
+    </form>
+  </section>
+  <section class="panel"><div class="panel-title"><div><span class="eyebrow">CURRENT CATALOG</span><h2>Edit or remove food items</h2></div></div>
+    <div class="food-admin-card" th:each="food:${foods}">
+      <div class="admin-food">
+      <form th:action="@{'/admin/foods/'+${food.id}+'/edit'}" method="post" class="admin-food-form">
+        <input name="name" th:value="${food.name}" required aria-label="Food name"><select name="category"><option value="Breakfast" th:selected="${food.category=='Breakfast'}">Breakfast</option><option value="Lunch" th:selected="${food.category=='Lunch'}">Lunch</option><option value="Dinner" th:selected="${food.category=='Dinner'}">Dinner</option><option value="Snacks" th:selected="${food.category=='Snacks'}">Snacks</option><option value="Fruits" th:selected="${food.category=='Fruits'}">Fruits</option><option value="Vegetables" th:selected="${food.category=='Vegetables'}">Vegetables</option><option value="Dairy" th:selected="${food.category=='Dairy'}">Dairy</option><option value="Protein" th:selected="${food.category=='Protein'}">Protein</option></select>
+        <input name="calories" type="number" min="0" th:value="${food.calories}" required aria-label="Calories"><input name="protein" type="number" min="0" step="0.1" th:value="${food.protein}" required aria-label="Protein grams">
+        <input name="carbohydrates" type="number" min="0" step="0.1" th:value="${food.carbohydrates}" required aria-label="Carbohydrate grams"><input name="fat" type="number" min="0" step="0.1" th:value="${food.fat}" required aria-label="Fat grams">
+        <input name="servingSize" th:value="${food.servingSize}" required aria-label="Serving size"><select name="dietaryCategory"><option value="VEGETARIAN" th:selected="${food.dietaryCategory=='VEGETARIAN'}">VEGETARIAN</option><option value="VEGAN" th:selected="${food.dietaryCategory=='VEGAN'}">VEGAN</option><option value="NON_VEGETARIAN" th:selected="${food.dietaryCategory=='NON_VEGETARIAN'}">NON_VEGETARIAN</option><option value="EGGETARIAN" th:selected="${food.dietaryCategory=='EGGETARIAN'}">EGGETARIAN</option></select><button class="icon-button" title="Save food changes">✓</button>
+      </form>
+      <form th:action="@{'/admin/foods/'+${food.id}+'/delete'}" method="post"><button class="icon-button" title="Remove food">×</button></form>
+      </div>
+      <div class="ingredient-admin"><b>Recipe ingredients</b><span class="ingredient-chip" th:each="ingredient:${recipeMap[food.id]}"><span th:text="${ingredient.ingredientName+' · '+ingredient.quantityPerServing+' '+ingredient.unit}">Rice · 75 g</span><form th:action="@{'/admin/ingredients/'+${ingredient.id}+'/delete'}" method="post"><button class="icon-button" title="Remove ingredient">×</button></form></span>
+        <form th:action="@{'/admin/foods/'+${food.id}+'/ingredients'}" method="post" class="ingredient-form"><input name="name" placeholder="Ingredient" required><input name="quantity" type="number" min="0.01" step="0.01" placeholder="Qty / serving" required><input name="unit" placeholder="g, ml, piece" required><select name="category"><option>Produce</option><option>Grains</option><option>Dairy</option><option>Protein</option><option>Snacks</option><option>Other</option></select><button class="btn-outline">Add ingredient</button></form>
+      </div>
+    </div>
+  </section>
+  <section class="panel"><div class="panel-title"><div><span class="eyebrow">MEMBERS</span><h2>Registered accounts</h2></div></div>
+    <div class="list-row" th:each="member:${users}"><span class="avatar sm" th:text="${#strings.substring(member.name,0,1)}">A</span><b th:text="${member.name}">Name</b><small th:text="${member.email}">email</small><span class="food-tag" th:text="${member.role}">USER</span></div>
+  </section>
+</main></body></html>

@@ -1,0 +1,20 @@
+<!doctype html><html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nutrition analytics')}"></head>
+<body class="app-bg"><div th:replace="~{fragments/layout :: sidebar('analytics',${user})}"></div>
+<main class="main">
+  <header class="topbar"><div><span class="eyebrow">PATTERNS THAT HELP YOU GROW</span><h1>Nutrition analytics</h1><p>Explore your real food, water and weight logs over time.</p></div></header>
+  <section class="panel dashboard-analytics">
+    <div class="panel-title"><div><span class="eyebrow">DATE FILTER</span><h2>Choose a time period</h2></div></div>
+    <form id="analytics-filter" class="analytics-filter"><label>From<input type="date" name="from" th:value="${chartFrom}"></label><label>Through<input type="date" name="to" th:value="${chartTo}"></label><button class="btn-primary">Update analytics</button><span id="analytics-status" class="muted" aria-live="polite">Loading</span></form>
+    <div class="chart-grid analytics-page-charts">
+      <article class="chart-card"><h3>Calories by meal · selected end date</h3><div class="chart-wrap"><canvas id="dailyCaloriesChart"></canvas><p class="chart-empty" hidden>No meals logged for this date.</p></div></article>
+      <article class="chart-card"><h3>Daily calories · selected range</h3><div class="chart-wrap"><canvas id="weeklyCaloriesChart"></canvas><p class="chart-empty" hidden>No meals in this date range.</p></div></article>
+      <article class="chart-card"><h3>Protein, carbohydrates and fat · grams</h3><div class="chart-wrap"><canvas id="macroChart"></canvas><p class="chart-empty" hidden>No nutrition data in this date range.</p></div></article>
+      <article class="chart-card"><h3>Weight progress</h3><div class="chart-wrap"><canvas id="weightChart"></canvas><p class="chart-empty" hidden>No weight entries in this date range.</p></div></article>
+      <article class="chart-card"><h3>Water intake history</h3><div class="chart-wrap"><canvas id="waterChart"></canvas><p class="chart-empty" hidden>No water logged in this date range.</p></div></article>
+    </div>
+  </section>
+  <div class="notice">Charts include your records for the selected date range. Nutrition estimates are informational, not medical guidance.</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script th:src="@{/js/dashboard.js}" defer></script>
+</body></html>

@@ -1,0 +1,9 @@
+target/
+.m2repo/
+.idea/
+.vscode/*.log
+
+# Local environment secrets
+.env
+.env.*
+!.env.example

@@ -1,0 +1,3 @@
+package com.nutritrack.entity;
+import jakarta.persistence.*; import java.time.LocalDate; import java.time.LocalDateTime;
+@Entity @Table(name="water_logs") public class WaterLog { @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id; @ManyToOne(optional=false) private AppUser user; @Column(nullable=false) private LocalDate logDate=LocalDate.now(); @Column(nullable=false) private int amountMl; private LocalDateTime createdAt=LocalDateTime.now(); public Long getId(){return id;} public AppUser getUser(){return user;} public void setUser(AppUser v){user=v;} public LocalDate getLogDate(){return logDate;} public int getAmountMl(){return amountMl;} public void setAmountMl(int v){amountMl=v;} public LocalDateTime getCreatedAt(){return createdAt;} }

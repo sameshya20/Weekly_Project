@@ -1,0 +1,35 @@
+<!doctype html><html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Grocery list')}"></head>
+<body class="app-bg"><div th:replace="~{fragments/layout :: sidebar('grocery',${user})}"></div>
+<main class="main">
+  <header class="topbar"><div><span class="eyebrow">A LITTLE PREP GOES A LONG WAY</span><h1>Grocery list</h1><p>Build a checklist from recipe ingredients in your planned meals.</p></div></header>
+  <div th:replace="~{fragments/layout :: toast}"></div>
+  <section class="content-grid">
+    <article class="panel form-panel">
+      <span class="eyebrow">GENERATE FROM MEAL PLAN</span><h2>Choose plan dates</h2><p class="muted">Ingredients from every planned meal in this range are scaled to servings and combined by ingredient and unit.</p>
+      <form method="post" th:action="@{/grocery/generate}" class="stack-form">
+        <label>From</label><input type="date" name="from" required th:value="${weekStart}">
+        <label>Through</label><input type="date" name="to" required th:value="${today}">
+        <button class="btn-primary">Regenerate planned list <span>↻</span></button>
+      </form>
+      <div class="alert alert-success mt-3" th:if="${param.generated!=null and param.generated[0]!='0'}" th:text="${param.generated[0]+' combined ingredients generated from meals in the selected date range.'}"></div>
+      <div class="alert alert-warning mt-3" th:if="${param.generated!=null and param.generated[0]=='0'}">No recipe ingredients were found for meals in that date range. Add ingredients to foods in the admin catalog, then regenerate.</div>
+      <div class="alert alert-danger mt-3" th:if="${param.error}">Select a valid date range within the previous year.</div>
+    </article>
+    <article class="panel form-panel">
+      <span class="eyebrow">MANUAL ITEM</span><h2>Add a grocery item</h2>
+      <form method="post" th:action="@{/grocery}" class="stack-form"><label>Item</label><input name="name" required maxlength="120" placeholder="e.g. Fresh spinach"><label>Category</label><select name="category"><option>Produce</option><option>Grains</option><option>Dairy</option><option>Protein</option><option>Pantry</option><option>Other</option></select><label>Quantity</label><input name="quantity" placeholder="e.g. 1 bunch"><button class="btn-outline">Add item</button></form>
+    </article>
+  </section>
+  <section class="panel">
+    <div class="panel-title"><div><span class="eyebrow">YOUR CHECKLIST</span><h2 th:text="${#lists.size(items)+' items'}">0 items</h2></div><span class="muted">Generated items stay linked to the meals that use them</span></div>
+    <div th:if="${#lists.isEmpty(items)}" class="empty-state"><div class="empty-icon">☷</div><b>Your list is ready</b><p>Add a meal plan, generate ingredients, or add items manually.</p></div>
+    <div class="list-row grocery-item" th:each="item:${items}">
+      <form th:action="@{'/grocery/'+${item.id}+'/toggle'}" method="post"><button class="check-button" th:classappend="${item.purchased?'checked':''}" th:text="${item.purchased?'✓':'○'}" title="Mark purchased">○</button></form>
+      <span class="food-tag" th:if="${item.generated}">MEAL PLAN</span>
+      <div class="grocery-label" th:classappend="${item.purchased?'done':''}"><b th:text="${item.name}">Item</b><small th:text="${(item.category?:'Other')+' · '+(item.quantity?:'')}">Category</small><small class="source-meal" th:if="${item.generated}" th:each="sourceMeal:${item.sourceMeals}" th:text="${'For '+sourceMeal.food.name+' ('+sourceMeal.category+')'}">For planned meal</small></div>
+      <form th:action="@{'/grocery/'+${item.id}+'/edit'}" method="post" class="inline-edit"><input name="name" th:value="${item.name}" required aria-label="Item name"><input name="quantity" th:value="${item.quantity}" placeholder="Qty" aria-label="Quantity"><input name="category" th:value="${item.category}" placeholder="Category" aria-label="Category"><button class="icon-button" title="Save item changes">✓</button></form>
+      <form th:action="@{'/grocery/'+${item.id}+'/delete'}" method="post"><button class="icon-button" title="Delete item">×</button></form>
+    </div>
+  </section>
+</main></body></html>
